@@ -74,17 +74,18 @@ node --env-file=.env.private.test start-mytech-demo.mjs
 ```
 
 Open the printed `http://127.0.0.1:<port>` URL. Both commands serve
-`generated/v21_quick_prompt_demo/local/index.html` with **Gaming Setup ×2**,
-**Study Laptop**, **ANC Headphones**, and **Gaming Smartphone**, preserving their
-full submitted prompts. The selected environment supplies `MYTECH_TEST_PORT`
+`generated/v21_presentation_quick_demo/local/index.html` with **Gaming Setup ×2**,
+**Study Laptop**, **Clarification**, and **Unsupported Category**. ANC Headphones,
+Gaming Smartphone, and Honest No-Match are available in **More Examples**.
+The selected environment supplies `MYTECH_TEST_PORT`
 (default `8788`) and the existing `MYTECH_TEST_FASTGPT_*` binding. The launcher
 does not load other environment files or fall back to legacy credentials.
 Node gives inherited environment variables precedence over `--env-file` values.
 Without a TEST binding, the page opens offline; sending prompts requires one.
 Stop the server with **Ctrl+C**. Missing/stale assets or an occupied port produce
 a startup error. The original `mytech_v2_1_test_server.mjs` command still serves
-its original TEST frontend. See the [Quick Prompt Demo guide](docs/v21-quick-prompt-demo.md)
-for offline generation and regression checks.
+its original TEST frontend. See the [presentation guide](docs/v21-presentation-demo.md)
+for offline checks and classroom acceptance steps.
 
 [Watch on YouTube: MyTech v2 | RAG Product Recommendation Chatbot — Project Demo](https://youtu.be/0BjV3ngw40w)
 

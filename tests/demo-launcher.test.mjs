@@ -10,12 +10,12 @@ import { startMyTechDemo } from "../start-mytech-demo.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const launcher = join(root, "start-mytech-demo.mjs");
-const html = await readFile(new URL("../generated/v21_quick_prompt_demo/local/index.html", import.meta.url), "utf8");
+const html = await readFile(new URL("../generated/v21_presentation_quick_demo/local/index.html", import.meta.url), "utf8");
 const starters = [
   ["Gaming Setup ×2", "I need a laptop under ¥6,000 for gaming and a mouse under ¥300 for gaming."],
   ["Study Laptop", "I need a laptop under ¥7,000 for study and office work."],
-  ["ANC Headphones", "I need headphones under ¥1,200 for music, commuting, and noise cancellation."],
-  ["Gaming Smartphone", "I need a smartphone under ¥3,000 for gaming."]
+  ["Clarification", "I need a laptop."],
+  ["Unsupported Category", "I need a printer under RMB 1000 for home use."]
 ];
 const bound = binding => ({ MYTECH_TEST_FASTGPT_API_URL: "https://synthetic-provider.invalid/v1/chat/completions",
   MYTECH_TEST_FASTGPT_API_KEY: "synthetic-launcher-secret", MYTECH_TEST_FASTGPT_BINDING: binding,
@@ -77,7 +77,7 @@ async function host(t, env = {}, options = {}) {
   return { ...result, base: `http://127.0.0.1:${result.server.address().port}` };
 }
 
-test("launcher serves exact Quick Prompt Demo HTML and four unchanged starter labels/payloads offline", async t => {
+test("launcher serves exact Quick Prompt Demo HTML and four presentation starter labels/payloads offline", async t => {
   const app = await host(t, {}, { fetchImpl: () => assert.fail("No upstream allowed") });
   for (const path of ["/", "/index.html"]) {
     const response = await fetch(app.base + path);
@@ -93,7 +93,7 @@ test("launcher serves exact Quick Prompt Demo HTML and four unchanged starter la
 });
 
 test("launcher reuses TEST transport and budget validation with an in-memory provider", async t => {
-  const catalogue = JSON.parse(await readFile(new URL("../generated/v21_quick_prompt_demo/local/catalogue.json", import.meta.url)));
+  const catalogue = JSON.parse(await readFile(new URL("../generated/v21_presentation_quick_demo/local/catalogue.json", import.meta.url)));
   const product = catalogue.products.find(p => p.id === "MOU-004");
   const output = { answer: "Reference recommendation.", recommendations: [{ category: product.category,
     recommended_product: product.product, price: product.price_rmb, source: product.source, reason: "Matches gaming usage." }],

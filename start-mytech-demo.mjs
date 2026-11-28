@@ -3,7 +3,7 @@ import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createTestServer, testServerConfig } from "./mytech_v2_1_test_server.mjs";
 
-const DIRECTORY = fileURLToPath(new URL("./generated/v21_quick_prompt_demo/local/", import.meta.url));
+const DIRECTORY = fileURLToPath(new URL("./generated/v21_presentation_quick_demo/local/", import.meta.url));
 
 export async function startMyTechDemo(env = process.env, options = {}) {
   const config = testServerConfig(env);
@@ -40,7 +40,7 @@ if (isDirectExecution()) {
     if (error.code === "EADDRINUSE") {
       console.error("MYTECH_DEMO_PORT_IN_USE: MYTECH_TEST_PORT is already occupied. Stop the other server or select a free TEST port.");
     } else if (["ENOENT", "ENOTDIR", "STALE_TEST_ASSETS"].includes(error.code)) {
-      console.error("MYTECH_DEMO_ASSETS_INVALID: required generated Quick Prompt Demo assets are missing or stale. Run tools/build_v21_quick_prompt_demo.py.");
+      console.error("MYTECH_DEMO_ASSETS_INVALID: required generated Quick Prompt Demo assets are missing or stale. Run tools/build_v21_presentation_demo.py.");
     } else {
       console.error("MYTECH_DEMO_START_FAILED: check TEST environment settings and generated Quick Prompt Demo assets.");
     }

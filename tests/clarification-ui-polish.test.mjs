@@ -5,7 +5,7 @@ import { repairFrontend } from "./helpers/v21-repair-frontend.mjs";
 
 const fixtures = JSON.parse(await readFile(new URL("./fixtures/p05_live_clarifications_2026_11_12.json", import.meta.url)));
 const raw = fixtures[2].response;
-const appFor = kind => repairFrontend(kind, "v21_quick_prompt_demo");
+const appFor = kind => repairFrontend(kind, "v21_presentation_quick_demo");
 const outcome = app => JSON.parse(app.evaluate("JSON.stringify(demoResponseOutcome)"));
 const reply = value => ({ ok: true, status: 200, async json() {
   return { choices: [{ message: { content: JSON.stringify(value) } }] };

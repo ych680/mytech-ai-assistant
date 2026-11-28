@@ -1,0 +1,18 @@
+{
+  "usage": "music, commuting, and noise cancellation",
+  "thresholds": [
+    ["¥800", 800, true],
+    ["RMB 1,008.99", 1008.99, true],
+    ["CNY 1,009", 1009, false],
+    ["￥1,009.01", 1009.01, false],
+    ["¥1,200", 1200, false]
+  ],
+  "headphones": [
+    ["AUD-001", 350],
+    ["AUD-002", 1899],
+    ["AUD-003", 4799],
+    ["AUD-004", 279],
+    ["AUD-005", 1009],
+    ["AUD-006", 3599]
+  ]
+}

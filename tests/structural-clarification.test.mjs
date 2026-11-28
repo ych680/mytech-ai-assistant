@@ -6,10 +6,10 @@ import { repairFrontend } from "./helpers/v21-repair-frontend.mjs";
 import { startMyTechDemo } from "../start-mytech-demo.mjs";
 
 const fixtures = JSON.parse(await readFile(new URL("./fixtures/p05_live_clarifications_2026_11_12.json", import.meta.url)));
-const appFor = kind => repairFrontend(kind, "v21_quick_prompt_demo");
+const appFor = kind => repairFrontend(kind, "v21_presentation_quick_demo");
 const safeBoth = "What's your maximum budget (RMB), and what will you mainly use the laptop for?";
 const latest = fixtures[2].response;
-const catalogue = JSON.parse(await readFile(new URL("../generated/v21_quick_prompt_demo/local/catalogue.json", import.meta.url)));
+const catalogue = JSON.parse(await readFile(new URL("../generated/v21_presentation_quick_demo/local/catalogue.json", import.meta.url)));
 const laptop = catalogue.products.find(product => product.id === "LAP-001");
 const grounded = { answer: "A catalogue recommendation for study and office work.",
   recommendations: [{ category: laptop.category, recommended_product: laptop.product, price: laptop.price_rmb,
@@ -281,8 +281,8 @@ test("fresh offline launcher serves structural assets and supports fallback then
   } });
   t.after(() => new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }));
   const base = `http://127.0.0.1:${server.address().port}`;
-  const html = await readFile(new URL("../generated/v21_quick_prompt_demo/local/index.html", import.meta.url), "utf8");
-  const manifest = JSON.parse(await readFile(new URL("../generated/v21_quick_prompt_demo/local/manifest.json", import.meta.url)));
+  const html = await readFile(new URL("../generated/v21_presentation_quick_demo/local/index.html", import.meta.url), "utf8");
+  const manifest = JSON.parse(await readFile(new URL("../generated/v21_presentation_quick_demo/local/manifest.json", import.meta.url)));
   for (const path of ["/", "/index.html"]) {
     const response = await fetch(base + path);
     assert.equal(response.status, 200);

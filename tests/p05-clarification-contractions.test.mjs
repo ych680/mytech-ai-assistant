@@ -14,11 +14,11 @@ const liveResponse = {
   clarification_needed: true
 };
 const openings = ["What is", "What's", "What’s"];
-const catalogue = JSON.parse(await readFile(new URL("../generated/v21_quick_prompt_demo/local/catalogue.json", import.meta.url)));
+const catalogue = JSON.parse(await readFile(new URL("../generated/v21_presentation_quick_demo/local/catalogue.json", import.meta.url)));
 const laptop = catalogue.products.find(product => product.id === "LAP-001");
 const falsePrice = { category: laptop.category, recommended_product: laptop.product,
   price: laptop.price_rmb + 1, source: laptop.source, reason: "Matches study and office work." };
-const appFor = kind => repairFrontend(kind, "v21_quick_prompt_demo");
+const appFor = kind => repairFrontend(kind, "v21_presentation_quick_demo");
 const clarifies = (app, value, guard) => app.evaluate(
   `demoMissingFieldClarification(${JSON.stringify(value)}, ${JSON.stringify(guard)})`
 );
@@ -35,8 +35,8 @@ test("fresh offline launcher serves current hashed HTML and all three exact P05 
   } });
   t.after(() => new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }));
   const base = `http://127.0.0.1:${server.address().port}`;
-  const manifest = JSON.parse(await readFile(new URL("../generated/v21_quick_prompt_demo/local/manifest.json", import.meta.url)));
-  const html = await readFile(new URL("../generated/v21_quick_prompt_demo/local/index.html", import.meta.url), "utf8");
+  const manifest = JSON.parse(await readFile(new URL("../generated/v21_presentation_quick_demo/local/manifest.json", import.meta.url)));
+  const html = await readFile(new URL("../generated/v21_presentation_quick_demo/local/index.html", import.meta.url), "utf8");
   for (const path of ["/", "/index.html"]) {
     const response = await fetch(base + path);
     assert.equal(response.status, 200);

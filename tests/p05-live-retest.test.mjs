@@ -11,7 +11,7 @@ const liveResponse = {
   next_step: "Please provide your laptop budget and main usage.",
   clarification_needed: true
 };
-const appFor = kind => repairFrontend(kind, "v21_quick_prompt_demo");
+const appFor = kind => repairFrontend(kind, "v21_presentation_quick_demo");
 const clarifies = (app, value, guard) => app.evaluate(
   `demoMissingFieldClarification(${JSON.stringify(value)}, ${JSON.stringify(guard)})`
 );
