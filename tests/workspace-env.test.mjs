@@ -10,7 +10,7 @@ import { join } from "node:path";
 
 const execute = promisify(execFile);
 const template = await readFile(new URL("../.env.example", import.meta.url), "utf8");
-const moduleUrl = new URL("../mytech_v2_1_test_server.mjs", import.meta.url).href;
+const moduleUrl = new URL("../server.mjs", import.meta.url).href;
 const fields = Object.fromEntries(template.split(/\r?\n/).filter(line => /^[A-Z][A-Z0-9_]*=/.test(line))
   .map(line => { const i = line.indexOf("="); return [line.slice(0, i), line.slice(i + 1)]; }));
 const legacy = Object.fromEntries(["API_KEY", "API_URL", "APP_ID"].map((name, i) =>
@@ -27,9 +27,9 @@ async function load(t, overrides = {}, inherited = {}) {
   // Preserve only OS launch essentials; do not inherit developer credentials.
   const env = Object.fromEntries(["SystemRoot", "SYSTEMROOT", "WINDIR", "TEMP", "TMP"].filter(key => process.env[key] !== undefined)
     .map(key => [key, process.env[key]]));
-  const script = `import { testServerConfig } from ${JSON.stringify(moduleUrl)};
+  const script = `import { serverConfig } from ${JSON.stringify(moduleUrl)};
     try {
-      const c = testServerConfig(process.env);
+      const c = serverConfig(process.env);
       console.log(JSON.stringify({ configured: c.configured, port: c.port, binding: c.binding,
         timeout: c.requestTimeoutMs, maxTokens: c.maxTokens, timings: c.timings,
         testKeySelected: c.apiKey === "synthetic-test-only", testUrlSelected: c.apiUrl === "https://test.invalid/v1/chat/completions",
@@ -42,11 +42,11 @@ async function load(t, overrides = {}, inherited = {}) {
 }
 
 test("shared public template loads with safe defaults and no configured TEST binding", async t => {
-  for (const key of ["FASTGPT_API_KEY", "FASTGPT_API_URL", "FASTGPT_APP_ID", "MYTECH_TEST_FASTGPT_API_URL",
+  for (const key of ["MYTECH_TEST_FASTGPT_API_URL",
     "MYTECH_TEST_FASTGPT_API_KEY", "MYTECH_TEST_FASTGPT_BINDING", "MYTECH_TEST_FASTGPT_APP_ID"]) assert.equal(fields[key], "");
   const result = await load(t);
   assert.equal(result.configured, false);
-  assert.equal(result.port, 8788); assert.equal(result.legacyPort, "8787");
+  assert.equal(result.port, 8788); assert.equal(result.legacyPort, undefined);
   assert.equal(result.timeout, 120000); assert.equal(result.maxTokens, 4096); assert.equal(result.timings, false);
 });
 

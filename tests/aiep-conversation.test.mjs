@@ -4,9 +4,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { Script, createContext, runInContext } from "node:vm";
 
 const html = await readFile(new URL("../aiep-candidate/site/index.html", import.meta.url), "utf8");
-const original = await readFile(new URL("../MyTech_Chatbot_v2.html", import.meta.url), "utf8");
-const dataset = JSON.parse(await readFile(new URL("../mytech_v1_product_dataset.json", import.meta.url), "utf8"));
-const referencePrompt = await readFile(new URL("../mytech_v1_system_prompt.txt", import.meta.url), "utf8");
+const dataset = JSON.parse(await readFile(new URL("../evaluations/fixtures/catalogue.json", import.meta.url), "utf8"));
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const fakeKey = "openapi-" + "test-only-not-a-credential";
 const normal = (value) => JSON.parse(JSON.stringify(value));

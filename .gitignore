@@ -17,15 +17,19 @@ coverage/
 dist/
 build/
 .cache/
+.ruff_cache/
 
 # Private keys and certificate bundles
 *.key
 *.pem
 *.p12
 *.pfx
+*.p8
+*.private-key
+*.private.json
 
 # Raw/private exports and local credential JSON (reviewed snapshots live elsewhere)
-/private/exports/
+/private/
 /secrets/
 *.private-export.json
 # Exact raw FastGPT download names; only reviewed sanitized snapshots belong in Git

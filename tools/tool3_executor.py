@@ -33,7 +33,7 @@ MAX_ARGUMENT_BYTES = 4096
 MAX_RESOURCE_BYTES = 2 * 1024 * 1024
 MAX_DIAGNOSTICS = 50  # Per result, including the truncation notice when needed.
 DEFAULT_KNOWLEDGE = (
-    Path(__file__).resolve().parents[1] / "knowledge" / "MyTech_Product_Knowledge_v1.md"
+    Path(__file__).resolve().parents[1] / "evaluations/fixtures/knowledge.md"
 )
 _ARGUMENTS = {
     "validate_products": {"dataset": "selected_dataset"},

@@ -1,0 +1,59 @@
+{
+  "date": "2026-11-28",
+  "message": "I need headphones under ¥800 for music, commuting, and noise cancellation.",
+  "active_request": {
+    "category": "Headphones",
+    "budget": 800,
+    "main_usage": "music, commuting, and noise cancellation"
+  },
+  "previous_recommendations": [],
+  "follow_up_intent": "none",
+  "retrieved_ids": [
+    "AUD-005",
+    "AUD-003",
+    "AUD-006",
+    "AUD-002",
+    "AUD-001"
+  ],
+  "original": {
+    "raw": {
+      "answer": "No headphones in the current MyTech reference data meet your ¥800 budget while supporting music, commuting, and noise cancellation.",
+      "recommendations": [],
+      "next_step": "Try increasing your budget or dropping the noise-cancellation requirement to see available options."
+    },
+    "school_validation": {
+      "answer": "I couldn't complete a verified recommendation for this request. No product was accepted.",
+      "recommendations": [],
+      "next_step": "Please try again; your current requirements have not been changed.",
+      "clarification_needed": false,
+      "validation_ok": false,
+      "completion_status": "not_evaluated",
+      "validation_error": "Invalid exact response contract or catalogue facts.",
+      "recommendations_to_store": []
+    },
+    "http_status": 502,
+    "body": {
+      "error": "MODEL_OUTPUT_VALIDATION_FAILED"
+    }
+  },
+  "corrected_offline": {
+    "raw": {
+      "answer": "No headphones in the current MyTech reference data meet your ¥800 budget while supporting music, commuting, and noise cancellation.",
+      "recommendations": [],
+      "next_step": "Try increasing your budget or dropping the noise-cancellation requirement to see available options.",
+      "clarification_needed": false
+    },
+    "completion_status": "verified_catalogue_no_match",
+    "http_status": 200,
+    "answer": "No Headphones product in the MyTech test catalogue matches music, commuting, and noise cancellation within RMB 800."
+  },
+  "catalogue": {
+    "count": 54,
+    "eligible_ids": []
+  },
+  "contradictory_next_step_control": {
+    "next_step": "What is your maximum budget?",
+    "completion_status": "verified_catalogue_no_match",
+    "canonical_next_step": "Would you like to change your requirements?"
+  }
+}

@@ -40,28 +40,11 @@ The executor is an allowlist over trusted local resources, not a sandbox against
 
 The executor exposes only Tool 2's **read-only checking** capability. Tool 2 can separately create a new Markdown file through its explicit CLI, but the agent cannot invoke generation. Controlled Knowledge Generation / Phase 3 is not implemented.
 
-## Verification Evidence
+## Reproduce the offline experiment
 
-| Evidence | What it establishes |
-|---|---|
-| **90 offline Python tests** | 15 validator, 12 knowledge builder/checker, 29 executor, and 34 TokenProxy adapter tests. Provider responses are scripted; adapter tests exercise the real executor, while live-CLI acceptance is mocked. |
-| **16 offline Node.js tests** | Eight response-helper and eight frontend-recovery tests for the separate consumer chatbot. |
-| **GitHub Actions** | [Cross-platform CI](../.github/workflows/ci.yml) runs the Python/Node suites and catalogue/knowledge checks on Ubuntu, Windows, and macOS for PRs targeting `main`. The [Node workflow](../.github/workflows/tests.yml) also runs on pushes to `main`. [Run history](https://github.com/ych680/mytech-ai-assistant/actions) supplies revision-specific CI results. |
-| **Manual live TokenProxy smoke test** | The maintainer reported successful execution of both tools: 27 products in nine categories validated, 27 knowledge records consistent, three API requests, and two tool rounds. |
+Use Python 3.12 and run `python3 -B -m evaluations.run_tool3`. The fixed resources are `evaluations/fixtures/catalogue.json` and `evaluations/fixtures/knowledge.md`. To check a different trusted dataset and knowledge document, pass their paths through `ResourceBindings` and choose the matching validation policy.
 
-The manual result demonstrates an actual provider/tool/result-feedback integration for the fixed request. It is separate from mocked tests and CI; it is not a real-model accuracy benchmark. Future runs may choose a different valid call sequence within the same limits.
-
-## Reproducing Checks
-
-Use Python 3.12. The [README's Python setup and offline commands](../README.md#python-tooling-with-uv) cover locked uv setup, all Python tests, strict dataset validation, and knowledge checking, with direct commands for an existing environment. These checks need no FastGPT or TokenProxy credentials. Initial runtime setup may require downloads.
-
-To deliberately repeat the live demonstration from the repository root:
-
-```sh
-uv run --locked python -B -m tools.tool3_tokenproxy --live
-```
-
-Run in a terminal supporting hidden credential entry. The CLI asks for the key securely, calls TokenProxy with the fixed validation-and-consistency request, and prints structured JSON. Exit code `0` requires completed orchestration and successful records for **both** named tools; otherwise it returns `1`. Omitting `--live` displays help without credential entry or API calls.
+The [evaluation record](agent-evaluation.md) separates scripted results, manual smoke evidence and human-review limits. The [README](../README.md) gives the complete offline test commands. The provider CLI requires a separate explicit live invocation and hidden credential entry.
 
 ## Prototype Limitations
 

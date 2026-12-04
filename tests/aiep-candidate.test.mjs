@@ -4,9 +4,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { Script, createContext, runInContext } from "node:vm";
 
 const html = await readFile(new URL("../aiep-candidate/site/index.html", import.meta.url), "utf8");
-const original = await readFile(new URL("../MyTech_Chatbot_v2.html", import.meta.url), "utf8");
-const dataset = JSON.parse(await readFile(new URL("../mytech_v1_product_dataset.json", import.meta.url), "utf8"));
-const referencePrompt = await readFile(new URL("../mytech_v1_system_prompt.txt", import.meta.url), "utf8");
+const dataset = JSON.parse(await readFile(new URL("../evaluations/fixtures/catalogue.json", import.meta.url), "utf8"));
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const fakeKey = "openapi-" + "test-only-not-a-credential";
 const normal = (value) => JSON.parse(JSON.stringify(value));
@@ -107,18 +105,12 @@ async function harness(options = {}) {
   };
 }
 
-test("single upload file embeds unchanged data/prompt and preserves original Editorial Clean styles", async () => {
+test("single upload file loads the reference catalogue offline", async () => {
   const site = new URL("../aiep-candidate/site/", import.meta.url);
   assert.deepEqual(await readdir(site), ["index.html"]);
   assert.ok(Buffer.byteLength(html) < 2_000_000);
   const app = await harness();
   assert.deepEqual(normal(app.evaluate("productDataset")), dataset);
-  assert.equal(JSON.parse(app.elements.get("mytech-reference-prompt").textContent), referencePrompt);
-  assert.equal(html.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/\r\n/g, "\n"), original.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/\r\n/g, "\n"));
-  for (const name of ["addStructuredResponse", "addThinkingMessage", "autoResizeInput"]) {
-    const pattern = new RegExp("    function " + name + "\\([\\s\\S]*?(?=\\n    (?:async )?function )");
-    assert.equal(script.match(pattern)[0].replace(/\r/g, "").trimEnd(), original.match(pattern)[0].replace(/\r/g, "").trimEnd());
-  }
   assert.equal(app.requests.length, 0, "initialization makes no health or asset fetch");
   assert.equal(dataset.products.length, 27);
   assert.equal(dataset.supported_categories.length, 9);

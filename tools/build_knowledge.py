@@ -1,7 +1,7 @@
 """Build new RAG Markdown or check existing MyTech knowledge without changing it.
 
 Usage: python3 tools/build_knowledge.py --output new-knowledge.md
-       python3 tools/build_knowledge.py --check knowledge/MyTech_Product_Knowledge_v1.md
+       python3 tools/build_knowledge.py --check evaluations/fixtures/knowledge.md
 Output creation is exclusive: existing files are never overwritten.
 """
 
