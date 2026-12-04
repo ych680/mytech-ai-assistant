@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { request } from "node:http";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { serverConfig, startServer } from "../server.mjs";
@@ -36,6 +37,36 @@ test("offline HTTP exposes only public assets and rejects foreign origins and st
   assert.equal((await get("/", { headers: { Origin: "https://outside.invalid" } })).status, 403);
   assert.equal((await get("/api/test/mytech", { method: "POST" })).status, 503);
   assert.equal(upstream, 0);
+});
+
+test("external document links open the homepage while Host, frame and API guards still apply", async t => {
+  const base = await host(t, { MYTECH_TEST_PORT: "0" });
+  const navigation = { "Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": "navigate", "Sec-Fetch-Dest": "document" };
+  function send(path, method, headers) {
+    return new Promise((resolve, reject) => {
+      request(base + path, { method, headers }, response => {
+        response.resume();
+        resolve(response);
+      }).on("error", reject).end();
+    });
+  }
+  for (const path of ["/", "/index.html", "/?timeout_ms=5000"]) {
+    const response = await send(path, "GET", navigation);
+    assert.equal(response.statusCode, 200);
+    assert.match(response.headers["content-type"], /text\/html/);
+    assert.match(response.headers["content-security-policy"], /frame-ancestors 'none'/);
+  }
+  for (const [path, method, headers] of [
+    ["/", "GET", { ...navigation, Host: "outside.invalid" }],
+    ["/", "GET", { ...navigation, "Sec-Fetch-Dest": "iframe" }],
+    ["/", "GET", { ...navigation, "Sec-Fetch-Mode": "cors" }],
+    ["/catalogue.json", "GET", navigation],
+    ["/api/test/config", "GET", navigation],
+    ["/api/test/mytech", "POST", navigation],
+    ["/api/test/mytech", "POST", { Origin: "https://outside.invalid" }]
+  ]) {
+    assert.equal((await send(path, method, headers)).statusCode, 403);
+  }
 });
 
 for (const binding of ["app-key", "app-id"]) {

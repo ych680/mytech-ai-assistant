@@ -121,12 +121,14 @@ export async function createLocalServer(config = serverConfig(), options = {}) {
       res.end(JSON.stringify(value));
     }
     try {
-      // Protect the loopback host against cross-origin requests and DNS rebinding.
-      if (!/^(?:127\.0\.0\.1|localhost)(?::\d+)?$/.test(req.headers.host || "")
-        || (req.headers.origin && req.headers.origin !== `http://${req.headers.host}`)
-        || req.headers["sec-fetch-site"] === "cross-site") throw fail("LOCAL_ORIGIN_REQUIRED", 403);
+      if (!/^(?:127\.0\.0\.1|localhost)(?::\d+)?$/.test(req.headers.host || "")) throw fail("LOCAL_ORIGIN_REQUIRED", 403);
       const path = req.url;
       const route = path === "/" || /^\/\?(?:timeout_ms=\d+)?$/.test(path) ? "/index.html" : path;
+      // External document links may open the homepage in a top-level browser tab.
+      const homepageNavigation = req.method === "GET" && route === "/index.html"
+        && req.headers["sec-fetch-mode"] === "navigate" && req.headers["sec-fetch-dest"] === "document";
+      if (!homepageNavigation && ((req.headers.origin && req.headers.origin !== `http://${req.headers.host}`)
+        || req.headers["sec-fetch-site"] === "cross-site")) throw fail("LOCAL_ORIGIN_REQUIRED", 403);
       if (req.method === "GET" && assets.has(route)) {
         const type = contentTypes[route.split(".").pop()];
         res.writeHead(200, { "Content-Type": type + "; charset=utf-8" });
