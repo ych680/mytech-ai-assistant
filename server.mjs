@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { realpathSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseEnv } from "node:util";
 import { performance } from "node:perf_hooks";
 import { createPolicy } from "./recommendation.mjs";
 import responsePolicy from "./policy/response.cjs";
@@ -14,6 +15,7 @@ const publicFiles = {
   "/index.html": "web/index.html",
   "/app.js": "web/app.js",
   "/demo.js": "web/demo.js",
+  "/mytech-avatar.png": "web/mytech-avatar.png",
   "/styles.css": "web/styles.css",
   "/catalogue.json": "catalogue/mytech_products_v2_1_test.json",
   "/policy/catalogue.cjs": "policy/catalogue.cjs",
@@ -23,7 +25,7 @@ const publicFiles = {
   "/policy/compatibility.json": "policy/compatibility.json",
   "/policy/response.cjs": "policy/response.cjs"
 };
-const contentTypes = { html: "text/html", js: "text/javascript", cjs: "text/javascript", css: "text/css", json: "application/json" };
+const contentTypes = { png: "image/png", html: "text/html", js: "text/javascript", cjs: "text/javascript", css: "text/css", json: "application/json" };
 const MAX_BODY = 65536, MAX_UPSTREAM = 2 * 1024 * 1024;
 const plain = value => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const fail = (code, status = 400) => Object.assign(new Error(code), { code, status });
@@ -131,7 +133,7 @@ export async function createLocalServer(config = serverConfig(), options = {}) {
         || req.headers["sec-fetch-site"] === "cross-site")) throw fail("LOCAL_ORIGIN_REQUIRED", 403);
       if (req.method === "GET" && assets.has(route)) {
         const type = contentTypes[route.split(".").pop()];
-        res.writeHead(200, { "Content-Type": type + "; charset=utf-8" });
+        res.writeHead(200, { "Content-Type": type === "image/png" ? type : type + "; charset=utf-8" });
         res.end(assets.get(route));
         return;
       }
@@ -219,6 +221,23 @@ export async function startServer(env = process.env, options = {}) {
   return { server, configured: config.configured };
 }
 
+// Select one project configuration as a unit so bindings cannot span two files.
+async function startupEnvironment() {
+  for (const name of [".env", ".env.v21.test"]) {
+    let file;
+    try {
+      file = await readFile(resolve(ROOT, name), "utf8");
+    } catch (error) {
+      if (error.code === "ENOENT") continue;
+      throw error;
+    }
+    const settings = Object.fromEntries(Object.entries(parseEnv(file))
+      .filter(([key]) => key.startsWith("MYTECH_TEST_")));
+    if (Object.keys(settings).length) return { ...settings, ...process.env };
+  }
+  return process.env;
+}
+
 function isDirectExecution() {
   if (!process.argv[1]) return false;
   try {
@@ -232,7 +251,8 @@ function isDirectExecution() {
 
 if (isDirectExecution()) {
   try {
-    const { server, configured } = await startServer();
+    const { server, configured } = await startServer(process.argv[2] === "--project-config"
+      ? await startupEnvironment() : process.env);
     console.log(`MyTech Local: http://127.0.0.1:${server.address().port}`);
     console.log(`TEST API binding: ${configured ? "configured" : "not configured (offline)"}. Stop with Ctrl+C.`);
   } catch (error) {

@@ -265,6 +265,13 @@ textarea:focus-visible {
   box-shadow: 0 2px 7px rgba(20, 20, 20, 0.1);
 }
 
+.brand-mark,
+.assistant-avatar {
+  background-image: url("/mytech-avatar.png");
+  background-position: center;
+  background-size: cover;
+}
+
 .message-stack {
   min-width: 0;
   max-width: min(82%, 720px);

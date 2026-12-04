@@ -136,7 +136,6 @@ function createAssistantMessage() {
 
   const avatar = document.createElement("div");
   avatar.className = "assistant-avatar";
-  avatar.textContent = "MT";
   avatar.setAttribute("aria-hidden", "true");
 
   const stack = document.createElement("div");

@@ -81,7 +81,7 @@ test("isolated single upload embeds the 54-product Master", async () => {
   assert.ok(Buffer.byteLength(html) < 2_000_000);
   assert.deepEqual(JSON.parse(html.match(/id="mytech-dataset">([\s\S]*?)<\/script>/)[1]), master);
   assert.equal(master.products.length, 54);
-  assert.match(html, /v2\.1 TEST ONLY/);
+  assert.match(html, /TEST catalogue · RMB reference prices · Includes provisional records/);
   assert.doesNotMatch(html, /LOCAL_TEST|\/api\/test\/|localhost|127\.0\.0\.1|apiKey|localStorage|Bearer |authorization|id="key-panel"/);
 
 });

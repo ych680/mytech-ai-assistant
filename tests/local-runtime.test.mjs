@@ -29,6 +29,10 @@ test("offline HTTP exposes only public assets and rejects foreign origins and st
   assert.equal((await (await get("/api/test/config")).json()).configured, false);
   const html = await (await get("/")).text();
   for (const [,path] of html.matchAll(/(?:src|href)="(\/[^"]+)"/g)) assert.equal((await get(path)).status, 200);
+  const avatar = await get("/mytech-avatar.png");
+  assert.equal(avatar.headers.get("content-type"), "image/png");
+  assert.deepEqual(Buffer.from(await avatar.arrayBuffer()), await readFile(new URL("../web/mytech-avatar.png", import.meta.url)));
+  assert.equal((await get("/web/mytech-avatar.png")).status, 404);
   const source = JSON.parse(await readFile(new URL("../catalogue/mytech_products_v2_1_test.json", import.meta.url)));
   assert.deepEqual(await (await get("/catalogue.json")).json(), source);
   for (const path of ["/.env", "/server.mjs", "/workflow/template.json", "/build/workflow.json", "/manifest.json"]) {

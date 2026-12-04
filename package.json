@@ -1,0 +1,7 @@
+{
+  "name": "mytech",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs --project-config"
+  }
+}

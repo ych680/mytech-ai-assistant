@@ -9,10 +9,12 @@ MyTech recommends electronic products from a classroom reference catalogue of 54
 Use Node.js 24. From the repository root, run the following command and open http://127.0.0.1:8788/ in a browser. Page startup and catalogue loading work offline, before any build.
 
 ```sh
-node server.mjs
+npm start
 ```
 
-To enable chat, select a private environment file explicitly with Node's `--env-file` option. The public [.env.example](.env.example) lists the settings. Supply the full HTTPS chat-completions URL and a TEST key. For `app-key`, leave the application ID empty. For `app-id`, supply the ID for that key. Only the Node process receives the key. Port, deadline, token limit and timing settings use the `MYTECH_TEST_` prefix. Offline tests inject their own provider.
+No package installation is required. For chat, configure the TEST settings in a private `.env` in the repository root using [.env.example](.env.example) as a reference. Keep existing private files intact. Supply the full HTTPS chat-completions URL and a TEST key. For `app-key`, leave the application ID empty. For `app-id`, supply its matching ID.
+
+`npm start` selects the first file containing any `MYTECH_TEST_` settings, checking `.env` before `.env.v21.test`. An unrelated legacy `.env` therefore does not mask the TEST file. The files are never merged. Existing process variables take precedence. An incomplete binding fails startup. With no binding, the interface and catalogue load offline. To select the legacy file explicitly, the original command `node --env-file=.env.v21.test server.mjs` still works. Direct `node server.mjs` reads the process environment only. These commands work on macOS and Windows with Node.js 24.
 
 ## How a turn works
 
