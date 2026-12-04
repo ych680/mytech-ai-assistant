@@ -1,15 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { createHash } from "node:crypto";
-import { repairFrontend } from "./helpers/v21-repair-frontend.mjs";
-import { startMyTechDemo } from "../start-mytech-demo.mjs";
+import { frontend as appFor, targets } from "./helpers/frontend.mjs";
+import { startServer } from "../server.mjs";
 
 const fixtures = JSON.parse(await readFile(new URL("./fixtures/p05_live_clarifications_2026_11_12.json", import.meta.url)));
-const appFor = kind => repairFrontend(kind, "v21_presentation_quick_demo");
 const safeBoth = "What's your maximum budget (RMB), and what will you mainly use the laptop for?";
 const latest = fixtures[2].response;
-const catalogue = JSON.parse(await readFile(new URL("../generated/v21_presentation_quick_demo/local/catalogue.json", import.meta.url)));
+const catalogue = JSON.parse(await readFile(new URL("../catalogue/mytech_products_v2_1_test.json", import.meta.url)));
 const laptop = catalogue.products.find(product => product.id === "LAP-001");
 const grounded = { answer: "A catalogue recommendation for study and office work.",
   recommendations: [{ category: laptop.category, recommended_product: laptop.product, price: laptop.price_rmb,
@@ -43,7 +41,7 @@ function assertFallback(app, category, fields, raw = latest) {
   }
 }
 
-for (const kind of ["local", "aiep"]) {
+for (const kind of targets) {
   for (const [index, fixture] of fixtures.entries()) {
     test(`${kind}: exact historical live retest ${fixture.retest}`, async t => {
       const app = await appFor(kind), before = app.state();
@@ -271,7 +269,7 @@ for (const kind of ["local", "aiep"]) {
 test("fresh offline launcher serves structural assets and supports fallback then grounded HTTP follow-up", async t => {
   let reply = latest;
   const forwarded = [];
-  const { server } = await startMyTechDemo({ MYTECH_TEST_PORT: "0",
+  const { server } = await startServer({ MYTECH_TEST_PORT: "0",
     MYTECH_TEST_FASTGPT_API_URL: "https://offline.invalid/v1/chat/completions",
     MYTECH_TEST_FASTGPT_API_KEY: "offline-structural-fixture", MYTECH_TEST_FASTGPT_BINDING: "app-key"
   }, { fetchImpl: async (url, request) => {
@@ -281,17 +279,14 @@ test("fresh offline launcher serves structural assets and supports fallback then
   } });
   t.after(() => new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }));
   const base = `http://127.0.0.1:${server.address().port}`;
-  const html = await readFile(new URL("../generated/v21_presentation_quick_demo/local/index.html", import.meta.url), "utf8");
-  const manifest = JSON.parse(await readFile(new URL("../generated/v21_presentation_quick_demo/local/manifest.json", import.meta.url)));
+  const html = await readFile(new URL("../web/index.html", import.meta.url), "utf8");
   for (const path of ["/", "/index.html"]) {
     const response = await fetch(base + path);
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("cache-control"), "no-store");
     const served = await response.text();
     assert.equal(served, html);
-    assert.equal(createHash("sha256").update(served).digest("hex"), manifest.outputs["index.html"]);
   }
-  t.diagnostic(`Served structural HTML SHA-256: ${manifest.outputs["index.html"]}`);
   const app = await appFor("local"), id = app.state().fastGptChatId;
   app.respondWith(async call => {
     const response = await fetch(base + "/api/test/mytech", { method: "POST", headers: { "Content-Type": "application/json" },

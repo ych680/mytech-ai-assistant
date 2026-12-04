@@ -2,16 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { Script, createContext } from "node:vm";
-import { repairFrontend } from "./helpers/v21-repair-frontend.mjs";
-import { startMyTechDemo } from "../start-mytech-demo.mjs";
+import { frontend as appFor, targets } from "./helpers/frontend.mjs";
+import { startServer } from "../server.mjs";
 
 const readJson = async path => JSON.parse(await readFile(new URL(path, import.meta.url), "utf8"));
-const directory = "../generated/v21_presentation_quick_demo/local/";
-const { products } = await readJson(directory + "catalogue.json");
-const graph = await readJson(directory + "mytech-fastgpt-workflow-v2_1-TEST.json");
+const { products } = await readJson("../catalogue/mytech_products_v2_1_test.json");
+const graph = await readJson("../build/workflow.json");
 const past = await readJson("./fixtures/honest_nomatch_2026_11_28.json");
 const p05 = await readJson("./fixtures/p05_live_clarifications_2026_11_12.json");
-const appFor = kind => repairFrontend(kind, "v21_presentation_quick_demo");
 const findButton = (app, label) => [...app.prompts, ...app.all()].find(e => e.tagName === "button" && e.textContent === label);
 const envelope = output => ({ choices: [{ message: { content: JSON.stringify(output) }, finish_reason: "stop" }] });
 const response = output => ({ ok: true, status: 200, json: async () => envelope(output) });
@@ -39,7 +37,7 @@ function recommendation(ids) {
   }), next_step: "Would you like another option?", clarification_needed: false };
 }
 
-for (const kind of ["local", "aiep"]) {
+for (const kind of targets) {
   test(kind + " exposes four primary buttons and three distinct examples with genuine submissions", async () => {
     for (const [name, message, ids] of [...starters, ...examples]) {
       const app = await appFor(kind);
@@ -205,7 +203,7 @@ test("original and single-field corrected November 28 replies traverse validator
   const { original, corrected_offline: corrected } = past;
   assert.deepEqual(corrected.raw, { ...original.raw, clarification_needed: false });
   let upstream;
-  const { server } = await startMyTechDemo({ MYTECH_TEST_PORT: "0", MYTECH_TEST_FASTGPT_BINDING: "app-key",
+  const { server } = await startServer({ MYTECH_TEST_PORT: "0", MYTECH_TEST_FASTGPT_BINDING: "app-key",
     MYTECH_TEST_FASTGPT_API_URL: "https://offline.invalid", MYTECH_TEST_FASTGPT_API_KEY: "offline-fixture" }, {
     fetchImpl: async () => new Response(JSON.stringify(envelope(upstream)))
   });
@@ -256,3 +254,47 @@ test("full-catalogue eligibility and the contradictory next-step limitation rema
   assert.equal(v.completion_status, ctrl.completion_status);
   assert.equal(JSON.parse(v.normalized_json).next_step, ctrl.canonical_next_step);
 });
+
+const usageCases = await readJson("./fixtures/v21_usage_repair.json");
+for (const kind of targets) {
+  test(kind + " respects independent caps, full usage phrases and follow-up corrections", async () => {
+    for (const c of usageCases.cases) {
+      const app = await appFor(kind), guard = app.guard(c.message);
+      for (const req of c.requests) {
+        assert.equal(guard.budgetsByCategory[req.category], req.budget, c.id);
+        assert.equal(guard.usagesByCategory[req.category].toLowerCase(), req.main_usage.toLowerCase(), c.id);
+      }
+      assert.equal(app.validate({ ...recommendation(c.products), answer: c.answer }, guard).valid, c.valid, c.id);
+    }
+    for (const c of usageCases.context_corrections) {
+      const app = await appFor(kind);
+      await app.submit(c.initial_message, recommendation(c.initial_products));
+      const guard = app.guard(c.message);
+      assert.equal(guard.usagesByCategory.Headphones, c.usage, c.id);
+      assert.equal(guard.budgetsByCategory.Headphones, c.budget, c.id);
+      assert.equal(guard.usageClarificationNeeded, c.usage_clarification, c.id);
+      assert.equal(app.validate(recommendation(c.products), guard).valid, c.valid, c.id);
+    }
+    for (const usage of usageCases.rejected_usages) {
+      const app = await appFor(kind);
+      assert.equal(app.guard("I need a laptop under RMB 6000 for " + usage).usageClarificationNeeded, true, usage);
+    }
+  });
+  test(kind + " scopes the multi-card comparison button to the selected category and protects a draft", async () => {
+    const app = await appFor(kind);
+    await app.submit(starters[0][1], recommendation(starters[0][2]));
+    const selector = app.all().find(e => e.tagName === "select"), action = findButton(app, "Cheaper");
+    assert.equal(action.disabled, true);
+    selector.value = "Mouse";
+    selector.dispatch("change");
+    app.input("draft");
+    await app.click(action);
+    assert.equal(app.calls.length, 1);
+    app.input("");
+    app.setReply(recommendation(["MOU-004"]));
+    await app.click(action);
+    assert.equal(reqText(app.calls[1]), "Can you recommend a cheaper mouse?");
+    assert.equal(app.calls[0].payload.chatId, app.calls[1].payload.chatId);
+    assert.equal(app.cards(), 3);
+  });
+}

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="MyTech v2 — a FastGPT-powered electronic product recommendation chatbot using validated reference product data.">
+  <title>MyTech v2.1 TEST — Product Candidates</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <div class="brand-mark" aria-hidden="true">MT</div>
+        <div class="identity-list" aria-label="Account and assistant information">
+          <div class="identity-item">
+            <span class="identity-key">User</span>
+            <span class="identity-value">Guest Shopper</span>
+          </div>
+          <div class="identity-item">
+            <span class="identity-key">Assistant</span>
+            <span class="identity-value">MyTech</span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="status" id="sessionStatus" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="statusText">Loading reference data...</span>
+        </div>
+        <button class="restart-button" id="restartButton" type="button">Clear Conversation / Restart</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="chat-card" aria-label="MyTech conversation">
+    <div class="messages" id="messages" aria-live="polite" aria-relevant="additions text"></div>
+  </main>
+
+  <footer class="composer-shell">
+    <div class="composer-inner">
+      <div class="presentation-scenarios">
+        <span id="demo-scenarios" class="scenario-label">Quick Demo Scenarios</span>
+        <div class="quick-prompts" role="group" aria-labelledby="demo-scenarios">
+        <button class="prompt-button" type="button" data-prompt="I need a laptop under ¥6,000 for gaming and a mouse under ¥300 for gaming.">Gaming Setup ×2</button>
+        <button class="prompt-button" type="button" data-prompt="I need a laptop under ¥7,000 for study and office work.">Study Laptop</button>
+        <button class="prompt-button" type="button" data-prompt="I need a laptop.">Clarification</button>
+        <button class="prompt-button" type="button" data-prompt="I need a printer under RMB 1000 for home use.">Unsupported Category</button>
+        </div>
+      </div>
+
+      <div class="composer-row">
+        <label class="sr-only" for="messageInput">Message MyTech</label>
+        <textarea id="messageInput" rows="1" placeholder="Describe the product, budget, or main usage…" aria-label="Message MyTech"></textarea>
+        <button class="send-button" id="sendButton" type="button" aria-label="Send message">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M22 2 11 13"></path>
+            <path d="m22 2-7 20-4-9-9-4Z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="composer-help">
+        <span>Enter to send · Shift + Enter for a new line</span>
+        <span class="mock-label">v2.1 TEST ONLY · Provisional candidates · Not approved for Current · RMB reference prices</span>
+      </div>
+    </div>
+  </footer>
+
+  <script defer src="/policy/catalogue.cjs"></script>
+  <script defer src="/policy/usage.js"></script>
+  <script defer src="/policy/local.js"></script>
+  <script defer src="/policy/completion.js"></script>
+  <script defer src="/policy/response.cjs"></script>
+  <script defer src="/app.js"></script>
+  <script defer src="/demo.js"></script>
+</body>
+</html>

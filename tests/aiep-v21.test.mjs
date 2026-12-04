@@ -1,12 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile, readdir } from "node:fs/promises";
-import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { Script, createContext, runInContext } from "node:vm";
 
 const root = new URL("../", import.meta.url);
-const html = await readFile(new URL("generated/aiep_v2_1_test/site/index.html", root), "utf8");
-const local = await readFile(new URL("generated/v2_1_test/index.html", root), "utf8");
+const html = await readFile(new URL("aiep-candidate/hosted.html", root), "utf8");
 const master = JSON.parse(await readFile(new URL("catalogue/mytech_products_v2_1_test.json", root)));
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const normal = value => JSON.parse(JSON.stringify(value));
@@ -79,21 +77,13 @@ async function harness(options = {}) {
     text: () => descendants(element("messages")).map(child => child.textContent).join(" ") };
 }
 
-test("isolated single upload embeds the 54-product Master and preserves Editorial Clean CSS and cards", async () => {
-  assert.deepEqual(await readdir(new URL("generated/aiep_v2_1_test/site/", root)), ["index.html"]);
+test("isolated single upload embeds the 54-product Master", async () => {
   assert.ok(Buffer.byteLength(html) < 2_000_000);
   assert.deepEqual(JSON.parse(html.match(/id="mytech-dataset">([\s\S]*?)<\/script>/)[1]), master);
   assert.equal(master.products.length, 54);
-  assert.equal(html.match(/<style>([\s\S]*?)<\/style>/)[1], local.match(/<style>([\s\S]*?)<\/style>/)[1]);
-  for (const name of ["addStructuredResponse", "addThinkingMessage", "updateSessionContext", "resetConversation"]) {
-    const pattern = new RegExp("    function " + name + "\\([\\s\\S]*?(?=\\n    (?:async )?function )");
-    assert.equal(script.match(pattern)[0], local.match(pattern)[0]);
-  }
   assert.match(html, /v2\.1 TEST ONLY/);
   assert.doesNotMatch(html, /LOCAL_TEST|\/api\/test\/|localhost|127\.0\.0\.1|apiKey|localStorage|Bearer |authorization|id="key-panel"/);
-  const manifest = JSON.parse(await readFile(new URL("generated/aiep_v2_1_test/manifest.json", root)));
-  assert.equal(manifest.outputs["site/index.html"], createHash("sha256").update(html).digest("hex"));
-  assert.match(manifest.transport.binding_status, /UNVERIFIED/);
+
 });
 
 test("hosted request uses only the proxy, final content and current message; startup makes no request", async () => {

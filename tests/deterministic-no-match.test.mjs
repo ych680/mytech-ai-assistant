@@ -1,18 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { Script } from "node:vm";
-import { repairFrontend } from "./helpers/v21-repair-frontend.mjs";
-import { startMyTechDemo } from "../start-mytech-demo.mjs";
+import { frontend } from "./helpers/frontend.mjs";
+import { startServer } from "../server.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = path => JSON.parse(readFileSync(new URL(path, root), "utf8"));
-const selected = process.env.MYTECH_PHASE_D_CANDIDATE;
-// Public checkouts exercise the same builder on the reviewed portable graph.
-const graph = selected ? JSON.parse(readFileSync(selected, "utf8")) : JSON.parse(execFileSync("python3", ["-B", "-c",
-  "from tools import build_v21_deterministic_no_match as d; import json; print(json.dumps(d.patch_graph(json.loads((d.base.ROOT/d.base.REFERENCE).read_bytes()))))"
-], { cwd: root }));
+const graph = read("build/workflow.json");
 const past = read("tests/fixtures/honest_nomatch_2026_11_28.json");
 const fixture = read("tests/fixtures/v21_deterministic_no_match.json");
 const { products } = read("catalogue/mytech_products_v2_1_test.json");
@@ -196,14 +191,14 @@ test("a preserved same-category anchor remains usable on the ordinary comparison
   assert.deepEqual(comparison.recommendations_to_store, previous);
 });
 test("actual reply through Local HTTP and presentation client preserves historical anchors", async t => {
-  const app = await repairFrontend("local", "v21_presentation_quick_demo");
+  const app = await frontend();
   const initial = { ...past.corrected_offline.raw, answer: "Gaming recommendations.",
     recommendations: [recommendation("LAP-005"), recommendation("MOU-002")] };
   await app.submit("I need a laptop under ¥6,000 for gaming and a mouse under ¥300 for gaming.", initial);
   const anchors = app.state().sessionContext.lastRecommendationsByCategory;
   assert.deepEqual(Object.keys(anchors).sort(), ["Laptop", "Mouse"]);
   const canonical = turn().output;
-  const { server } = await startMyTechDemo({ MYTECH_TEST_PORT: "0", MYTECH_TEST_FASTGPT_BINDING: "app-key",
+  const { server } = await startServer({ MYTECH_TEST_PORT: "0", MYTECH_TEST_FASTGPT_BINDING: "app-key",
     MYTECH_TEST_FASTGPT_API_URL: "https://offline.invalid", MYTECH_TEST_FASTGPT_API_KEY: "unused" },
     { fetchImpl: async () => new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(canonical) } }] })) });
   t.after(() => new Promise(resolve => server.close(resolve)));
@@ -225,4 +220,35 @@ test("actual reply through Local HTTP and presentation client preserves historic
   assert.equal(app.cards(), 0);
   assert.deepEqual(app.state().modelHistory, []);
   assert.deepEqual(app.state().sessionContext.lastRecommendationsByCategory, {});
+});
+
+test("Local and FastGPT agree on partial completion and preserve their reviewed comparison wording", async () => {
+  const { createPolicy } = await import("../recommendation.mjs");
+  const validateTurn = await createPolicy(read("catalogue/mytech_products_v2_1_test.json"), read("policy/compatibility.json"));
+  const gaming = { category: "Laptop", budget: 6000, main_usage: "gaming" };
+  const lap = recommendation("LAP-005");
+  const raw = { ...past.corrected_offline.raw, recommendations: [lap] };
+  const partial = { ...raw, answer: "The Laptop matches. No Headphones match all requirements within RMB 800." };
+  const message = "I need a laptop under RMB 6000 for gaming and headphones under RMB 800 for music and commuting, noise cancellation.";
+  const app = await frontend(), guard = app.guard(message);
+  const input = (value, requests, previous = [], intent = "none") => ({
+    raw_json: JSON.stringify(value), active_requests: requests, previous_recommendations: previous,
+    follow_up_intent: intent, retrieved_evidence: []
+  });
+  for (const [value, expected] of [[partial, true], [{ ...raw, answer: "The Laptop matches." }, false]]) {
+    const valueIn = input(value, [gaming, audio]);
+    assert.equal(validate(valueIn).validation_ok, expected);
+    assert.equal(validateTurn(value, guard, [], message).valid, expected);
+    assert.equal(app.validate(value, guard).valid, expected);
+  }
+  const answer = "No cheaper gaming laptop is available in the current MyTech reference data within your ¥6,000 budget.";
+  const comparison = { ...past.corrected_offline.raw, answer };
+  const anchors = [lap, recommendation("MOU-004")];
+  const valueIn = input(comparison, [gaming], anchors, "cheaper");
+  assert.equal(validate(valueIn).validation_ok, true);
+  const ui = await frontend();
+  await ui.submit("I need a laptop under RMB 6000 for gaming.", { ...raw, answer: "The Laptop matches." });
+  const anchored = ui.guard("Can you recommend a cheaper laptop?");
+  assert.equal(validateTurn(comparison, anchored, anchors, "Can you recommend a cheaper laptop?").valid, false);
+  assert.equal(ui.validate(comparison, anchored).valid, false);
 });

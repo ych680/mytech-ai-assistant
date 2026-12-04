@@ -1,35 +1,16 @@
 # Changelog
 
-## Unreleased — MyTech v2.1 TEST repository integration (2026-10-24)
+## Unreleased · Clean Engineering Edition
 
-- Preserve separately versioned, sanitized actual exports of **Original**
-  `MyTech v2.1 — TEST Knowledge` and **Optimized** `MyTech v2.1 — GLM47 Optimized TEST`.
-  Original remains the maintainer-confirmed university AIEP default; Optimized
-  remains experimental. No live application or binding was changed by integration.
-- Register provenance, raw/sanitized hashes, model/prompt differences, unchanged
-  validation/routing/memory, missing exported KB selections and publication limits.
-  Beyond two prompt and two model changes, actual exports differ only in two
-  normalization-node editor coordinates.
-- Document the 54-product/nine-category TEST catalogue, including 27 provisional
-  additions, reproducible RAG/frontend/workflow outputs and strict response/usage/
-  budget/source/state protection. Preserve historical 27-product v2 behavior and paths.
-- Preserve AIEP hosted proxy integration and the browser-origin restriction fix
-  already prepared earlier; existing generated/deployed files are unchanged here.
-- Record one maintainer-reported optimized T01 PASS: 34.45 s total, Extraction
-  12.33 s, Recommendation 21.69 s, combined AI-node credits 0.9531. Platform-wide
-  billed credits were not independently verified. Historical 36.5 s long-GLM
-  and 5.05 s mixed-model observations are unpaired, not evidence of model superiority.
-- Prompt shortening has **not demonstrated a meaningful latency improvement**.
-  No complete six-request A/B evaluation has occurred; the broader 28/80-request
-  plan remains deferred. No automatic promotion, live testing or credit use is
-  performed by repository checks.
-- Add read-only workflow-registry/security regression checks and explicit staged
-  commit groups. Exclude local private-export/secret directories; preserve all
-  existing historical files. No commits, PR, push, merge or deployment executed.
+- Promoted the presentation UI to editable web sources and the loopback server to `server.mjs`. Startup reads the master catalogue directly.
+- Built the sanitized 21-node FastGPT graph and RAG document from current prompts, policy and 54 product records. Decimal RMB limits pass through the browser and server without rounding up.
+- Consolidated Local validation, session anchors and recovery behavior. Kept the documented Local versus frozen school no-match wording difference.
+- Retired chained generators, replay manifests, duplicate runtimes, experimental packages and superseded CI checks. Preserved standalone AIEP handoffs, the Tool 3 corpus and formal UAT originals.
 
-## Historical v2 — preserved reference
+## November 2026 · Presentation edition
 
-- Original 27-product/nine-category dataset, RAG source, frontend, Node server,
-  response validation, workflow references, UAT records and Tool 3 evaluation
-  remain available at their existing paths. This entry does not assign a new
-  release/tag or invent publication dates for historical work.
+- Added four starter prompts, three examples, same-chat clarification follow-ups and category-specific comparisons. Completed deterministic no-match routing and partial-completion validation.
+
+## October 2026 · Classroom and TEST editions
+
+- Expanded the catalogue from 27 to 54 records across nine categories, including provisional research candidates. Integrated FastGPT, independent AIEP upload candidates, an offline Tool 3 evaluation and the team UAT record.

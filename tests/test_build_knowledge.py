@@ -13,7 +13,7 @@ from tools import build_knowledge as builder
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "build_knowledge.py"
-KNOWLEDGE = ROOT / "knowledge" / "MyTech_Product_Knowledge_v1.md"
+KNOWLEDGE = ROOT / "evaluations/fixtures/knowledge.md"
 
 
 class KnowledgeBuilderTests(unittest.TestCase):
